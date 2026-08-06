@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThrillZone Free Ticket</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      padding: 70px;
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    nav.navbar {
+      background-color: #ffd700;
+    }
+    .ticket {
+      background: #fffbe6;
+      border: 3px dashed #FFD700;
+      padding: 20px;
+      border-radius: 15px;
+    }
+    .ticket h2 {
+      color: #FFD700;
+    }
+    .ticket-id {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #0d6efd;
+      border: 2px solid #FFD700;
+      padding: 8px 15px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 10px;
+    }
+    .ticket .badge {
+      font-size: 1.1rem;
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+    .qr-box {
+      border: 2px solid #ddd;
+      display: inline-block;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff;
+    }
+    hr {
+      border: 1px dashed #aaa;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light shadow-sm fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-success" href="#">🎡 ThrillZone</a>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="{% url 'user_home' %}">Home</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container d-flex justify-content-center align-items-center mt-5">
+
+    {% if not_eligible %}
+      <div class="text-center">
+        <h2 class="fw-bold text-danger">❌ Not Eligible</h2>
+        <p class="text-muted">You need at least 15 marks to get a free ticket.</p>
+        <a href="{% url 'user_home' %}" class="btn btn-primary mt-3">🏠 Go Back Home</a>
+      </div>
+    {% else %}
+      <!-- Ticket Card -->
+      <div class="ticket shadow-lg rounded-3 p-4" style="max-width: 600px;">
+        
+        <!-- Header -->
+        <div class="text-center mb-3">
+          <h2 class="fw-bold">🎡 ThrillZone Amusement Park</h2>
+          <p class="text-muted">🎟️ Congratulations! You won a Free Adult Ticket</p>
+          <!-- Ticket ID (use score + user email hash for uniqueness) -->
+          <div class="ticket-id">Ticket ID: FREE{{ score }}{{ user.email|slice:":3" }}</div>
+          <hr style="border: 2px solid #FFD700; width: 80%; margin: auto;">
+        </div>
+
+        <!-- Ticket Details -->
+        <div class="row mt-4">
+          <div class="col-6">
+            <p><strong>👤 Name:</strong> {{ name }}</p>
+            <p><strong>📧 Email:</strong> {{ email }}</p>
+            <p><strong>📅 Issued:</strong> {{ current_date|date:"d M Y" }}</p>
+            
+          </div>
+          <div class="col-6 text-end">
+            <p><strong>🎁 Prize:</strong> 1 Free Adult Ticket</p>
+            <p><strong>✅ Score:</strong> {{ score }}</p>
+            <p><strong>⏳ Expires:</strong> {{ expiry_date|date:"d M Y" }}</p>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div class="text-center mt-3">
+          <span class="badge bg-success">✅ Quiz Passed</span>
+        </div>
+
+        <!-- QR Code -->
+        <div class="text-center mt-4">
+          <div class="qr-box">
+            <p class="mb-1 text-muted">Scan at Entry</p>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=FREE-TICKET-{{ email }}" alt="QR Code">
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-4">
+          <hr>
+          <p class="small text-muted">📍 ThrillZone Amusement Park, Thrissur</p>
+          <p class="small text-muted">⚠️ Please carry a valid ID along with this ticket</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

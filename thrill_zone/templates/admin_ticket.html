@@ -1,0 +1,192 @@
+{% extends "base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h2 class="mb-4">🎟️ Ticket Management</h2>
+
+  <!-- Search Form -->
+  <form method="get" class="mb-3">
+    <div class="input-group w-50">
+      <input type="text" class="form-control" name="ticket_id" placeholder="Search Ticket ID"
+             value="{{ query }}">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  <!-- QR Scanner -->
+  <button id="startScanBtn" class="btn btn-success mb-3">📷 Start QR Scan</button>
+  <div id="reader" style="width:300px; display:none;"></div>
+
+  <!-- Today's Tickets -->
+  <h4 class="mt-4">Today's Tickets</h4>
+  <table class="table table-bordered bg-white shadow">
+    <thead class="table-dark">
+      <tr>
+        <th>User ID</th>
+        <th>Adults</th>
+        <th>Children</th>
+        <th>Food</th>
+        <th>Ticket ID</th>
+        <th>Delivery Location</th>
+        <th>Booking Date</th>
+        <th>Verified</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in todays_tickets %}
+      <tr>
+        <td>{{ t.user_id }}</td>
+        <td>{{ t.num_adults }}</td>
+        <td>{{ t.num_children }}</td>
+        <td>{{ t.food }}</td>
+        <td>{{ t.ticket_id }}</td>
+        <td>{{ t.delivery_location }}</td>
+        <td>{{ t.booking_date }}</td>
+        <td>
+          <input type="checkbox" class="verify-checkbox"
+                 data-ticket="{{ t.ticket_id }}" {% if t.is_verified %}checked disabled{% endif %}>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8" class="text-center text-muted">No tickets for today</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Upcoming Tickets -->
+  <h4 class="mt-4">Upcoming Tickets</h4>
+  <table class="table table-bordered bg-white shadow">
+    <thead class="table-dark">
+      <tr>
+        <th>User ID</th>
+        <th>Adults</th>
+        <th>Children</th>
+        <th>Food</th>
+        <th>Ticket ID</th>
+        <th>Delivery Location</th>
+        <th>Booking Date</th>
+        <th>Verified</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in upcoming_tickets %}
+      <tr>
+        <td>{{ t.user_id }}</td>
+        <td>{{ t.num_adults }}</td>
+        <td>{{ t.num_children }}</td>
+        <td>{{ t.food }}</td>
+        <td>{{ t.ticket_id }}</td>
+        <td>{{ t.delivery_location }}</td>
+        <td>{{ t.booking_date }}</td>
+        <td>
+          <input type="checkbox" class="verify-checkbox"
+                 data-ticket="{{ t.ticket_id }}" {% if t.is_verified %}checked disabled{% endif %}>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8" class="text-center text-muted">No upcoming tickets</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+  // ✅ Checkbox verification
+  document.querySelectorAll(".verify-checkbox").forEach(cb => {
+    cb.addEventListener("change", function() {
+      if (this.checked) {
+        fetch("{% url 'verify_ticket' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": "{{ csrf_token }}" },
+          body: new URLSearchParams({ ticket_id: this.dataset.ticket })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.status === "success") {
+            this.disabled = true;
+            alert("✅ Ticket verified: " + data.ticket_id);
+          } else {
+            alert("❌ Cannot verify this ticket!");
+            this.checked = false;
+          }
+        });
+      }
+    });
+  });
+
+  // ✅ Improved QR Scanner
+  const startBtn = document.getElementById("startScanBtn");
+  const readerDiv = document.getElementById("reader");
+  let qrScanner = null;
+  let isScanning = false;
+
+  startBtn.addEventListener("click", () => {
+    if (isScanning) {
+      // Stop scanning if already active
+      qrScanner.stop().then(() => {
+        readerDiv.style.display = "none";
+        startBtn.textContent = "Start Scan";
+        isScanning = false;
+      });
+      return;
+    }
+
+    readerDiv.style.display = "block";
+    startBtn.textContent = "Stop Scan";
+
+    if (!qrScanner) {
+      qrScanner = new Html5Qrcode("reader");
+    }
+
+    const config = {
+      fps: 30, // 🔥 faster detection speed
+      qrbox: { width: 300, height: 300 }, // bigger scan area
+      aspectRatio: 1.0
+    };
+
+    isScanning = true;
+
+    qrScanner.start(
+      { facingMode: "environment" },
+      config,
+      qrCodeMessage => {
+        // ✅ Stop scanning immediately after reading
+        qrScanner.stop().then(() => {
+          isScanning = false;
+          readerDiv.style.display = "none";
+          startBtn.textContent = "Start Scan";
+
+          // Verify ticket
+          fetch("{% url 'verify_ticket' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" },
+            body: new URLSearchParams({ ticket_id: qrCodeMessage })
+          })
+          .then(r => r.json())
+          .then(data => {
+            if (data.status === "success") {
+              alert("✅ Ticket verified via QR: " + data.ticket_id);
+            } else {
+              alert("❌ Ticket is not valid for today!");
+            }
+          });
+        }).catch(err => console.error("Stop failed:", err));
+      },
+      errorMessage => {
+        // silently ignore decoding errors
+      }
+    ).catch(err => {
+      console.error("QR start failed:", err);
+      alert("⚠️ Could not access camera. Please allow camera permission.");
+    });
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThrillZone Amusement Park</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'home.css' %}">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-success" href="#">🎡 ThrillZone</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/feedback">Feedback</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tickets">Book Now</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'lost_found' %}">Lost&Found</a></li>
+                <li class="nav-item"><a class="nav-link text-danger" href="/logout" title="logout"> <i class="fas fa-sign-out-alt"></i> </a></li> 
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <img src="{% static 'roll_coaster.jpg' %}" alt="Amusement Park">
+    <div class="hero-text">
+        <h6 class="text-light">WELCOME TO THRILLZONE</h6>
+        <h1>{{ request.session.registration_name }}</h1>
+        <p>
+            ThrillZone is your ultimate destination for fun and adventure! 
+            Book tickets online for adults and kids, enjoy rides, delicious food delivery, and exciting quizzes to win discounts. 
+            Stay updated with events, rides information, and our lost & found section for a safe experience.
+        </p>
+        <a href="{% url 'safety' %}" class="btn btn-learn px-4 py-2">Learn More</a>
+        <a href="#rides" class="btn btn-learn px-4 py-2">Rides</a>
+    </div>
+</section>
+
+<!-- Rides Information -->
+<section id="rides" class="container my-5">
+    <h2 class="text-center mb-4" style="font-family: 'Times New Roman', Times, serif;">Rides Information</h2>
+    <div class="row">
+        {% for ride in rides %}
+        <div class="col-md-4 mb-4">
+            <div class="card shadow h-100">
+                {% if ride.ride_image %}
+                <img src="/{{ ride.ride_image }}" class="card-img-top ride-img" alt="{{ ride.ride_name }}">
+                {% else %}
+                <img src="{% static 'placeholder.jpg' %}" class="card-img-top ride-img" alt="No Image Available">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ ride.ride_name }}</h5>
+                    <p class="card-text">{{ ride.ride_info }}</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center">No rides available at the moment.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Login Modal -->
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="navbar-brand fw-bold text-success">Welcome to ThrillZone</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs mb-3" id="loginTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab != 'signup' %}active{% endif %}" 
+                    id="signin-tab" data-bs-toggle="tab" data-bs-target="#signin" type="button">Sign In</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'signup' %}active{% endif %}" 
+                    id="signup-tab" data-bs-toggle="tab" data-bs-target="#signup" type="button">Sign Up</button>
+          </li>
+        </ul>
+
+        <!-- Tab content -->
+        <div class="tab-content">
+          <!-- Sign In -->
+          <div class="tab-pane fade {% if active_tab != 'signup' %}show active{% endif %}" id="signin">
+            <form method="POST" action="{% url 'signin' %}">
+              {% csrf_token %}
+              {% if signin_error %}
+                <div class="alert alert-danger">{{ signin_error }}</div>
+              {% endif %}
+              <div class="mb-3">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" placeholder="Enter email" required>
+              </div>
+              <div class="mb-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+              </div>
+              <button type="submit" class="btn btn-success w-100">Sign In</button>
+            </form>
+          </div>
+          <!-- Sign Up -->
+          <div class="tab-pane fade {% if active_tab == 'signup' %}show active{% endif %}" id="signup">
+            <form method="POST" action="{% url 'signup' %}">
+              {% csrf_token %}
+              {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+              {% endif %}
+              <div class="mb-3">
+                <label>Name</label>
+                <input type="text" name="name" class="form-control" placeholder="Enter name" required>
+              </div>
+              <div class="mb-3">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" placeholder="Enter email" required>
+              </div>
+              <div class="mb-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Create password" required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="text-center text-lg-start bg-light text-muted mt-5">
+    <div class="text-center p-4">
+        © 2025 ThrillZone Amusement Park
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

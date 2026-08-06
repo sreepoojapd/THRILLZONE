@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Play Quiz</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <style>
+    body {
+      background: linear-gradient(135deg, #051650, #0d6efd);
+      color: #fff;
+      min-height: 100vh;
+      padding-top: 70px;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .card {
+      background-color: #ffd700;
+      color: #000;
+      border-radius: 15px;
+      box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
+      padding: 25px;
+    }
+
+    .btn-primary, .btn-success {
+      border-radius: 30px;
+      padding: 10px 20px;
+      font-weight: bold;
+    }
+
+    .timer {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #dc3545;
+    }
+
+    h3, h4 {
+      font-weight: bold;
+      color: #051650;
+    }
+
+    .instructions ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .instructions li::before {
+      content: "✔ ";
+      color: #0d6efd;
+    }
+
+    .form-check {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      transition: 0.3s;
+    }
+
+    .form-check:hover {
+      background: #e9ecef;
+    }
+
+    .result-success {
+      color: #198754;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .result-fail {
+      color: #dc3545;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+  </style>
+   <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light shadow-sm fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-success" href="#">🎡 ThrillZone</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'tickets' %}">Book Tickets</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{% url 'user_home' %}">Home</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <script>
+    // Simple 20 min timer
+    function startTimer(duration, display) {
+      let timer = duration, minutes, seconds;
+      const interval = setInterval(function () {
+        minutes = parseInt(timer / 60, 10);
+        seconds = parseInt(timer % 60, 10);
+
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+        display.textContent = minutes + ":" + seconds;
+
+        if (--timer < 0) {
+          clearInterval(interval);
+          document.getElementById("quizForm").submit();
+        }
+      }, 1000);
+    }
+
+    function startQuiz() {
+      document.getElementById("instructions").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      let twentyMinutes = 60 * 20;
+      let display = document.querySelector('#time');
+      startTimer(twentyMinutes, display);
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <!-- Already Attempted -->
+      {% if already_attempted %}
+        <h3 class="mb-3">📑 You have already attempted the quiz.</h3>
+        <p>Your Score: <b>{{ score }}</b></p>
+        {% if ticket %}
+          <p class="result-success">🎟️ Congratulations! You won a free adult ticket.</p>
+          <a href="{% url 'free_ticket' %}" class="btn btn-success">View Ticket</a>
+        {% endif %}
+
+      <!-- Just Submitted -->
+      {% elif submitted %}
+        <h3 class="mb-3">✅ Quiz Submitted!</h3>
+        <p>Your Score: <b>{{ score }}</b></p>
+        {% if ticket %}
+          <p class="result-success">🎟️ Congratulations! You won a free adult ticket.</p>
+          <a href="{% url 'free_ticket' %}" class="btn btn-success">View Ticket</a>
+        {% else %}
+          <p class="result-fail">❌ Sorry! You need at least 15 to win a ticket.</p>
+        {% endif %}
+
+      <!-- Quiz Not Started -->
+      {% elif questions %}
+        <div id="instructions" class="instructions">
+          <h3>📘 Quiz Instructions</h3>
+          <ul>
+            <li>You have <b>20 minutes</b> to complete the quiz.</li>
+            <li>Each question has <b>4 options</b>, select one.</li>
+            <li>You can attempt this quiz <b>only once</b>.</li>
+          </ul>
+          <button class="btn btn-primary mt-3" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Quiz Form -->
+        <div id="quiz" style="display:none;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>📝 Answer the Questions</h4>
+            <span class="timer">⏳ Time Remaining: <span id="time">20:00</span></span>
+          </div>
+          <form id="quizForm" method="POST">
+            {% csrf_token %}
+            {% for q in questions %}
+              <div class="mb-4">
+                <p><b>Q{{ forloop.counter }}. {{ q.1 }}</b></p>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="q{{ q.0 }}" value="1"> {{ q.2 }}
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="q{{ q.0 }}" value="2"> {{ q.3 }}
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="q{{ q.0 }}" value="3"> {{ q.4 }}
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="q{{ q.0 }}" value="4"> {{ q.5 }}
+                </div>
+              </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-success">Submit Quiz</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

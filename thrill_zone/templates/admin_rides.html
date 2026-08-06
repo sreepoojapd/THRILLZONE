@@ -1,0 +1,86 @@
+{% extends "base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-warning">🎢 Manage Rides</h2>
+
+  <!-- Ride Form -->
+  <div class="card mb-4 shadow">
+    <div class="card-header bg-dark text-white fw-bold">
+      ➕ Add New Ride
+    </div>
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-bold">Ride Name</label>
+          <input type="text" class="form-control" name="ride_name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Ride Details</label>
+          <textarea class="form-control" name="ride_info" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Ride Image</label>
+          <input type="file" class="form-control" name="ride_image" accept="image/*">
+        </div>
+        <button type="submit" class="btn btn-success w-100">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ride List -->
+  <div class="card shadow">
+    <div class="card-header bg-dark text-white fw-bold">
+      📋 Ride List
+    </div>
+    <div class="card-body table-responsive">
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Ride Name</th>
+                <th>Ride Info</th>
+                <th>Ride Image</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ride in rides %}
+            <tr>
+                <td>{{ ride.ride_name }}</td>
+                <td>{{ ride.ride_info }}</td>
+                <td>
+                    {% if ride.ride_image %}
+                    <img src="/{{ ride.ride_image }}" width="100">
+                    {% else %}
+                    No image
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'delete_ride' ride.id %}" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap Toast -->
+{% if messages %}
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  {% for message in messages %}
+  <div class="toast align-items-center text-bg-success border-0 show" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">
+        {{ message }}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

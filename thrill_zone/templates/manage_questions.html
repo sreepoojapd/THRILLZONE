@@ -1,0 +1,97 @@
+{% extends "base_admin.html" %}
+{% block content %}
+
+<div class="container mt-4">
+  <h2>Manage Quiz Questions</h2>
+
+  <!-- Add Question Form -->
+  <div class="card p-3 mb-4">
+    <h4>Add New Question</h4>
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="add_question" value="1">
+      <div class="mb-2">
+        <label>Question</label>
+        <input type="text" name="question" class="form-control" required>
+      </div>
+      <div class="row">
+        <div class="col"><input type="text" name="option1" placeholder="Option 1" class="form-control" required></div>
+        <div class="col"><input type="text" name="option2" placeholder="Option 2" class="form-control" required></div>
+      </div>
+      <div class="row mt-2">
+        <div class="col"><input type="text" name="option3" placeholder="Option 3" class="form-control" required></div>
+        <div class="col"><input type="text" name="option4" placeholder="Option 4" class="form-control" required></div>
+      </div>
+      <div class="mt-2">
+        <label>Correct Option (1-4)</label>
+        <input type="number" name="correct_option" min="1" max="4" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-success mt-3">Save</button>
+    </form>
+  </div>
+
+  <!-- Question List -->
+  <div class="card p-3">
+    <h4>All Questions</h4>
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Question</th>
+          <th>Options</th>
+          <th>Correct</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q in questions %}
+        <tr>
+          <td>{{ q.0 }}</td>
+          <td>{{ q.1 }}</td>
+          <td>
+            1) {{ q.2 }} <br>
+            2) {{ q.3 }} <br>
+            3) {{ q.4 }} <br>
+            4) {{ q.5 }}
+          </td>
+          <td>Option {{ q.6 }}</td>
+          <td>
+            <!-- Delete Button -->
+            <form method="POST" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="delete_question" value="1">
+              <input type="hidden" name="qid" value="{{ q.0 }}">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+
+            <!-- Edit Button (modal or inline form) -->
+            <button class="btn btn-warning btn-sm" data-bs-toggle="collapse" data-bs-target="#edit-{{ q.0 }}">Edit</button>
+          </td>
+        </tr>
+        <tr class="collapse" id="edit-{{ q.0 }}">
+          <td colspan="5">
+            <form method="POST">
+              {% csrf_token %}
+              <input type="hidden" name="edit_question" value="1">
+              <input type="hidden" name="qid" value="{{ q.0 }}">
+              <input type="text" name="question" class="form-control mb-2" value="{{ q.1 }}">
+              <input type="text" name="option1" class="form-control mb-2" value="{{ q.2 }}">
+              <input type="text" name="option2" class="form-control mb-2" value="{{ q.3 }}">
+              <input type="text" name="option3" class="form-control mb-2" value="{{ q.4 }}">
+              <input type="text" name="option4" class="form-control mb-2" value="{{ q.5 }}">
+              <input type="number" name="correct_option" class="form-control mb-2" value="{{ q.6 }}" min="1" max="4">
+              <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center">No questions yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

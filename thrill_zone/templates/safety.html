@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safety & Instructions - ThrillZone</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <style>
+    body {
+      background: #051650;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .hero {
+      background: linear-gradient(90deg, #186a26, #fcf155);
+      color: white;
+      padding: 60px 20px;
+      text-align: center;
+      border-radius: 0 0 30px 30px;
+    }
+    .rule-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .rule-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .rule-icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+      color: #0d6efd;
+    }
+    h2.section-title {
+      margin-top: 40px;
+      font-weight: bold;
+      color: #ffd700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light shadow-sm fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-success" href="#">🎡 ThrillZone</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'tickets' %}">Book Tickets</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{% url 'user_home' %}">Home</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <div class="hero">
+    <h1 class="fw-bold">⚠️ Safety & Instructions</h1>
+    <p class="lead">Your safety is our top priority at ThrillZone. Please read the guidelines carefully before enjoying the rides.</p>
+  </div>
+
+  <!-- Safety Rules Section -->
+  <div class="container">
+    <h2 class="section-title">General Safety Rules</h2>
+    <div class="row mt-4 g-4">
+      <div class="col-md-4">
+        <div class="rule-card text-center">
+          <div class="rule-icon">🎢</div>
+          <h5>No Standing on Rides</h5>
+          <p>Always remain seated and use seatbelts or harnesses provided during the ride.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="rule-card text-center">
+          <div class="rule-icon">👶</div>
+          <h5>Age & Height Restrictions</h5>
+          <p>Some rides have minimum age/height requirements. Please follow the ride instructions.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="rule-card text-center">
+          <div class="rule-icon">💧</div>
+          <h5>Water Safety</h5>
+          <p>Wear appropriate swimwear in water rides and always follow lifeguard instructions.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Do’s & Don’ts</h2>
+    <div class="row mt-4 g-4">
+      <div class="col-md-6">
+        <div class="rule-card">
+          <h5 class="text-success">✅ Do’s</h5>
+          <ul>
+            <li>Follow staff instructions at all times.</li>
+            <li>Keep children supervised.</li>
+            <li>Use lockers for valuables.</li>
+            <li>Stay hydrated during your visit.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="rule-card">
+          <h5 class="text-danger">❌ Don’ts</h5>
+          <ul>
+            <li>Do not smoke or consume alcohol inside the park.</li>
+            <li>No running in wet areas to avoid slipping.</li>
+            <li>Do not bring outside food or drinks.</li>
+            <li>No sharp objects or weapons allowed.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center p-3 mt-5">
+    <p class="mb-0">© 2025 ThrillZone | Safety First, Fun Always 🎡</p>
+  </footer>
+
+</body>
+</html>

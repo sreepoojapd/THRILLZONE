@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Feedback</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+  nav.navbar, .card shadow {
+    background-color: #ffd700;
+  }
+
+  /* --- STAR RATING FIX --- */
+  .star-rating {
+    display: flex;
+    flex-direction: row-reverse;  /* ensures 5 is on the left */
+    justify-content: flex-end;
+  }
+  .star-rating input {
+    display: none;
+  }
+  .star-rating label {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+  }
+  .star-rating input:checked ~ label,
+  .star-rating label:hover,
+  .star-rating label:hover ~ label {
+    color: gold;
+  }
+
+  /* Card styles */
+  .card-body {
+    background-color: #ffd700;
+    color: black;
+    padding-top: 1rem;
+  }
+  .card-footer {
+    color: #cccccc;
+    background-color: #4ec098;
+  }
+  .card-footer span.text-warning {
+    color: gold;
+  }
+  .container {
+    background-color: transparent;
+  }
+  .card img.card-img-top {
+    border-bottom: 1px solid #ddd;
+  }
+  </style>
+</head>
+<body style="background-color: #051650; color: #ffd700; padding-top: 70px;">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light shadow-sm fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-success" href="#">🎡 ThrillZone</a>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="{% url 'user_home' %}">Home</a></li>
+            </ul>
+        </div>
+    </div>
+  </nav>
+
+  <!-- FEEDBACK FORM -->
+  <div class="container mt-5">
+    <h2 class="mb-4 text-center">⭐ Share Your Experience</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="mb-5 p-4 bg-dark text-white rounded shadow">
+      {% csrf_token %}
+
+      <!-- Rating -->
+      <label class="form-label">Your Rating</label>
+      <div class="mb-3 star-rating">
+        {% for i in "54321" %}
+          <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}">
+          <label for="star{{ i }}">★</label>
+        {% endfor %}
+      </div>
+
+      <!-- Comment -->
+      <label class="form-label">Your Comment</label>
+      <div class="mb-3">
+        <textarea name="comment" class="form-control" rows="3" placeholder="Write your feedback..."></textarea>
+      </div>
+
+      <!-- Upload + Button -->
+      <div class="d-flex align-items-center gap-2">
+        <input type="file" name="photo" class="form-control-sm" style="flex: 1; max-width: 250px;">
+        <button type="submit" class="btn btn-success px-4">Submit</button>
+      </div>
+    </form>
+
+    <!-- FILTER BAR -->
+    <form method="GET" class="d-flex justify-content-end mb-4">
+      <select name="rating" class="form-select me-2" style="max-width: 200px;">
+        <option value="" {% if not request.GET.rating %}selected{% endif %}>All Ratings</option>
+        <option value="5" {% if request.GET.rating == "5" %}selected{% endif %}>⭐⭐⭐⭐⭐ (5)</option>
+        <option value="4" {% if request.GET.rating == "4" %}selected{% endif %}>⭐⭐⭐⭐ (4)</option>
+        <option value="3" {% if request.GET.rating == "3" %}selected{% endif %}>⭐⭐⭐ (3)</option>
+        <option value="2" {% if request.GET.rating == "2" %}selected{% endif %}>⭐⭐ (2)</option>
+        <option value="1" {% if request.GET.rating == "1" %}selected{% endif %}>⭐ (1)</option>
+      </select>
+
+      <div class="form-check me-2">
+        <input class="form-check-input" type="checkbox" name="with_photo" id="with_photo" value="1"
+               {% if request.GET.with_photo %}checked{% endif %}>
+        <label class="form-check-label" for="with_photo">With Photo</label>
+      </div>
+
+      <button type="submit" class="btn btn-success">Filter</button>
+    </form>
+
+    <!-- HEADING -->
+    <h3 class="mb-3">Recent Feedback</h3>
+
+    <!-- FEEDBACK LIST -->
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% for fb in feedbacks %}
+        <div class="col">
+          <div class="card h-100">
+            {% if fb.photo %}
+              <img src="/media/{{ fb.photo }}" class="card-img-top" style="height:200px; object-fit:cover;">
+            {% endif %}
+
+            <div class="card-body">
+              <h5 class="card-title">{{ fb.user_name }}</h5>
+              <p class="card-text">{{ fb.comment }}</p>
+            </div>
+
+            <div class="card-footer d-flex flex-column align-items-start">
+              <span class="text-warning mb-1">
+                {% for i in "12345"|make_list %}
+                  {% if forloop.counter <= fb.rating %}
+                    ★
+                  {% else %}
+                    ☆
+                  {% endif %}
+                {% endfor %}
+              </span>
+              <small class="text-light">{{ fb.created_at }}</small>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted">No feedback found.</p>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>
